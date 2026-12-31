@@ -29,60 +29,155 @@
     <!-- Left / Primary Column -->
     <section class="primary-col">
       <!-- Auth View -->
-      <section id="authSection" class="card">
-        <div class="card-header">
-          <div>
-            <h2>Authentication (Register &amp; Login)</h2>
-            <p class="muted">Create a normal user or dispatcher account, then login to get your JWT token.</p>
+      <section id="authSection" class="auth-page">
+        <!-- Hero: Real-Life Need -->
+        <div class="hero-card">
+          <div class="hero-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Emergency Response Coordination · LG13 (Brief 23)
           </div>
-          <button id="testNoTokenBtn" class="btn btn-warning btn-sm" type="button">
-            Test 401 (No Token)
-          </button>
+          <h2 class="hero-title">Every second counts when an ambulance is needed.</h2>
+          <p class="hero-copy">
+            During medical emergencies, phone logs and manual spreadsheets lead to slow response times,
+            lost updates, and accidentally double-booked ambulances. This platform brings callers and
+            control-room dispatchers into one secure workflow—so every request is logged fast, assigned
+            to a truly free ambulance, and tracked end-to-end.
+          </p>
+
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <span class="highlight-value">1 : 1</span>
+              <span class="highlight-label">One ambulance per active request (no double-booking)</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value">4 Steps</span>
+              <span class="highlight-label">Tracked strictly from pending to completed</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value">JWT + RBAC</span>
+              <span class="highlight-label">Verified dispatchers control fleet assignments</span>
+            </div>
+          </div>
         </div>
 
-        <div class="auth-grid">
-          <!-- Login Form -->
-          <form id="loginForm" class="subcard">
-            <h3>Login</h3>
-            <label>
-              Email
-              <input type="email" id="loginEmail" placeholder="user@test.com" required />
-            </label>
-            <label>
-              Password
-              <input type="password" id="loginPassword" placeholder="Minimum 6 characters" required />
-            </label>
-            <button class="btn btn-primary" type="submit">Login &amp; Get JWT</button>
-          </form>
+        <!-- Real-Life Need Cards -->
+        <div class="impact-grid">
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">⚡</div>
+            <h3>Faster Emergency Intake</h3>
+            <p>Any registered caller can submit patient details, phone, pickup location, and emergency type in seconds.</p>
+          </article>
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">🛡️</div>
+            <h3>Zero Double-Dispatch</h3>
+            <p>Atomic database locking ensures two dispatchers can never send the same busy ambulance to two patients.</p>
+          </article>
+          <article class="impact-card">
+            <div class="impact-icon" aria-hidden="true">🔒</div>
+            <h3>Protected Control Room</h3>
+            <p>Only authorized dispatchers (with a secret code and JWT token) can assign vehicles or update mission status.</p>
+          </article>
+        </div>
 
-          <!-- Register Form -->
-          <form id="registerForm" class="subcard">
-            <h3>Register</h3>
-            <label>
-              Full Name
-              <input type="text" id="regName" placeholder="Jaydeep Mallick" required />
-            </label>
-            <label>
-              Email
-              <input type="email" id="regEmail" placeholder="jaydeep@test.com" required />
-            </label>
-            <label>
-              Password
-              <input type="password" id="regPassword" placeholder="Minimum 6 characters" required />
-            </label>
-            <label>
-              Role
-              <select id="regRole">
-                <option value="user">user (Caller / Requester)</option>
-                <option value="dispatcher">dispatcher (Control Room)</option>
-              </select>
-            </label>
-            <label id="dispatcherCodeWrap" class="hidden">
-              Dispatcher Code (from .env)
-              <input type="text" id="regDispatcherCode" placeholder="e.g. LG13_DISPATCH_2026" />
-            </label>
-            <button class="btn btn-success" type="submit">Register Account</button>
-          </form>
+        <!-- How Dispatch Works -->
+        <div class="card workflow-card">
+          <div class="card-header workflow-header">
+            <div>
+              <h2>How the Dispatch Flow Works</h2>
+              <p class="muted">Every emergency follows one clear forward path—and frees the vehicle automatically once finished.</p>
+            </div>
+          </div>
+          <div class="workflow-steps">
+            <div class="workflow-step">
+              <span class="step-num">1</span>
+              <strong>Pending</strong>
+              <span>Caller submits request</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-num">2</span>
+              <strong>Assigned</strong>
+              <span>Dispatcher picks a free unit</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-num">3</span>
+              <strong>En Route</strong>
+              <span>Ambulance heads to patient</span>
+            </div>
+            <div class="workflow-step">
+              <span class="step-num">4</span>
+              <strong>Completed</strong>
+              <span>Unit freed for next call</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Login & Register Card -->
+        <div class="card auth-card">
+          <div class="card-header">
+            <div>
+              <h2>Access the Dispatch Console</h2>
+              <p class="muted">Sign in to submit an emergency request or manage fleet dispatch, or create a new account below.</p>
+            </div>
+            <button id="testNoTokenBtn" class="btn btn-warning btn-sm" type="button">
+              Test 401 (No Token)
+            </button>
+          </div>
+
+          <div class="auth-grid">
+            <!-- Login Form -->
+            <form id="loginForm" class="subcard auth-subcard">
+              <div class="subcard-head">
+                <h3>Login</h3>
+                <span class="role-hint">Existing user or dispatcher</span>
+              </div>
+              <label>
+                Email
+                <input type="email" id="loginEmail" placeholder="user@test.com" required />
+              </label>
+              <label>
+                Password
+                <input type="password" id="loginPassword" placeholder="Minimum 6 characters" required />
+              </label>
+              <button class="btn btn-primary btn-block" type="submit">Login &amp; Get JWT</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="subcard auth-subcard">
+              <div class="subcard-head">
+                <h3>Register</h3>
+                <span class="role-hint">Caller or control room</span>
+              </div>
+              <label>
+                Full Name
+                <input type="text" id="regName" placeholder="Jaydeep Mallick" required />
+              </label>
+              <label>
+                Email
+                <input type="email" id="regEmail" placeholder="jaydeep@test.com" required />
+              </label>
+              <label>
+                Password
+                <input type="password" id="regPassword" placeholder="Minimum 6 characters" required />
+              </label>
+              <label>
+                Role
+                <select id="regRole">
+                  <option value="user">user (Caller / Requester)</option>
+                  <option value="dispatcher">dispatcher (Control Room)</option>
+                </select>
+              </label>
+              <label id="dispatcherCodeWrap" class="hidden">
+                Dispatcher Code (from .env)
+                <input type="text" id="regDispatcherCode" placeholder="e.g. LG13_DISPATCH_2026" />
+              </label>
+              <button class="btn btn-success btn-block" type="submit">Register Account</button>
+            </form>
+          </div>
+
+          <div class="team-strip">
+            <span><strong>Project LG13 · Brief 23</strong></span>
+            <span class="team-names">Jaydeep · Sudeshna · Jashwanth · Bhargava Sai · Rithwik Reddy</span>
+          </div>
         </div>
       </section>
 
