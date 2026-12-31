@@ -1,0 +1,9 @@
+{
+  "name": "ambulance-dispatch",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix backend ci --omit=dev",
+    "start": "npm --prefix backend start"
+  }
+}
