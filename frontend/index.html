@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ambulance Dispatch Control — LG13 (Brief 23)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">🚑</div>
+        <div>
+          <h1>Ambulance Dispatch</h1>
+          <p class="subtitle">LG13 · Brief 23 · REST API Live Demo UI</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="healthBadge" class="pill pill-neutral">Checking API...</span>
+        <span id="userBadge" class="pill pill-neutral">Not logged in</span>
+        <button id="logoutBtn" class="btn btn-outline hidden" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left / Primary Column -->
+    <section class="primary-col">
+      <!-- Auth View -->
+      <section id="authSection" class="card">
+        <div class="card-header">
+          <div>
+            <h2>Authentication (Register &amp; Login)</h2>
+            <p class="muted">Create a normal user or dispatcher account, then login to get your JWT token.</p>
+          </div>
+          <button id="testNoTokenBtn" class="btn btn-warning btn-sm" type="button">
+            Test 401 (No Token)
+          </button>
+        </div>
+
+        <div class="auth-grid">
+          <!-- Login Form -->
+          <form id="loginForm" class="subcard">
+            <h3>Login</h3>
+            <label>
+              Email
+              <input type="email" id="loginEmail" placeholder="user@test.com" required />
+            </label>
+            <label>
+              Password
+              <input type="password" id="loginPassword" placeholder="Minimum 6 characters" required />
+            </label>
+            <button class="btn btn-primary" type="submit">Login &amp; Get JWT</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="registerForm" class="subcard">
+            <h3>Register</h3>
+            <label>
+              Full Name
+              <input type="text" id="regName" placeholder="Jaydeep Mallick" required />
+            </label>
+            <label>
+              Email
+              <input type="email" id="regEmail" placeholder="jaydeep@test.com" required />
+            </label>
+            <label>
+              Password
+              <input type="password" id="regPassword" placeholder="Minimum 6 characters" required />
+            </label>
+            <label>
+              Role
+              <select id="regRole">
+                <option value="user">user (Caller / Requester)</option>
+                <option value="dispatcher">dispatcher (Control Room)</option>
+              </select>
+            </label>
+            <label id="dispatcherCodeWrap" class="hidden">
+              Dispatcher Code (from .env)
+              <input type="text" id="regDispatcherCode" placeholder="e.g. LG13_DISPATCH_2026" />
+            </label>
+            <button class="btn btn-success" type="submit">Register Account</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Authenticated Dashboard -->
+      <section id="dashboardSection" class="hidden">
+        <!-- Summary Metrics -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Visible Requests</span>
+            <strong id="statTotalReq" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending</span>
+            <strong id="statPendingReq" class="stat-value text-amber">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Active (Assigned / En Route)</span>
+            <strong id="statActiveReq" class="stat-value text-blue">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Available Ambulances</span>
+            <strong id="statAvailAmb" class="stat-value text-green">0</strong>
+          </div>
+        </div>
+
+        <!-- Create Request -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>New Emergency Request</h2>
+              <p class="muted">Any logged-in user can submit a request (starts as <code>pending</code>).</p>
+            </div>
+            <button id="refreshAllBtn" class="btn btn-outline btn-sm" type="button">Refresh Data</button>
+          </div>
+          <form id="createRequestForm" class="form-row">
+            <input type="text" id="reqPatientName" placeholder="Patient Name" required />
+            <input type="text" id="reqPhone" placeholder="Phone (e.g. 9876543210)" required />
+            <input type="text" id="reqPickup" placeholder="Pickup Location" required />
+            <input type="text" id="reqEmergency" placeholder="Emergency Type (e.g. Cardiac)" required />
+            <button class="btn btn-primary" type="submit">Create Request</button>
+          </form>
+        </section>
+
+        <!-- Requests List -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Emergency Requests</h2>
+              <p id="requestScopeNote" class="muted">Showing requests based on your role.</p>
+            </div>
+            <div class="filter-bar" id="statusFilterBar">
+              <button class="chip active" data-filter="all" type="button">All</button>
+              <button class="chip" data-filter="pending" type="button">Pending</button>
+              <button class="chip" data-filter="assigned" type="button">Assigned</button>
+              <button class="chip" data-filter="en_route" type="button">En Route</button>
+              <button class="chip" data-filter="completed" type="button">Completed</button>
+            </div>
+          </div>
+          <div id="requestsList" class="cards-stack"></div>
+        </section>
+
+        <!-- Ambulances Fleet -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Ambulance Fleet</h2>
+              <p class="muted">
+                Logged-in users can view ambulances. Creating, editing, or deleting requires <code>dispatcher</code> (otherwise <code>403</code>).
+              </p>
+            </div>
+          </div>
+          <form id="createAmbulanceForm" class="form-row">
+            <input type="text" id="ambVehicleNumber" placeholder="Vehicle No. (e.g. TS09-EM-108)" required />
+            <input type="text" id="ambDriverName" placeholder="Driver Name" required />
+            <button class="btn btn-success" type="submit">Add Ambulance</button>
+          </form>
+          <div id="ambulancesList" class="cards-grid"></div>
+        </section>
+      </section>
+    </section>
+
+    <!-- Right / Live API & Rules Inspector -->
+    <aside class="inspector-col">
+      <section class="card sticky-card">
+        <div class="card-header">
+          <div>
+            <h2>Live API Inspector</h2>
+            <p class="muted">Every UI click logs the exact REST call and status code.</p>
+          </div>
+          <button id="clearLogsBtn" class="btn btn-outline btn-sm" type="button">Clear</button>
+        </div>
+
+        <div id="toastBanner" class="toast hidden"></div>
+
+        <div id="apiLogList" class="log-list">
+          <div class="log-empty">Interact with the UI to inspect live API requests and responses.</div>
+        </div>
+
+        <div class="rules-box">
+          <h3>3 Core Business Rules</h3>
+          <ul>
+            <li><strong>Access Rule (401/403):</strong> Only <code>dispatcher</code> can assign, change status, or manage ambulances.</li>
+            <li><strong>Data Rule (409):</strong> Atomic <code>findOneAndUpdate</code> allows 1 request per ambulance; freed on <code>completed</code>.</li>
+            <li><strong>Limit Rule (400):</strong> Strict 1-step forward flow: <code>pending → assigned → en_route → completed</code>.</li>
+          </ul>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
